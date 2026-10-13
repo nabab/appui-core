@@ -228,30 +228,6 @@ export default class AppuiInstaller {
   }
 
   /**
-   * Checks whether the current user/session is connected.
-   * 
-   * @returns {Promise<boolean>} A promise that resolves to true if connected, false otherwise.
-   */
-  async getConnection() {
-    console.log("TRYING TO REACH " + this.siteUrl + 'core/connected');
-    const data = await this.fetch(this.siteUrl + 'core/connected');
-
-    this.#connected = data?.connected || false;
-    
-
-    this.log(
-      'Checking connection: ' +
-        (
-          this.#connected
-            ? 'Connected'
-            : 'Not connected'
-        )
-    );
-
-    return data;
-  }
-
-  /**
    * Retrieves the configuration necessary to bootstrap
    * either the logged-in application or login screen.
    * 

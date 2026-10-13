@@ -194,6 +194,7 @@ export default class AppuiWorkerService {
   }
 
   async checkConnection() {
+    console.log("checkConnection");
     try {
       const response = await this.fetch('/' + this.data.plugins['appui-core'] + '/connected', {});
       if (typeof response?.connected === 'boolean' && response.connected !== this.#isConnected) {

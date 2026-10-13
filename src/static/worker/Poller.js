@@ -72,7 +72,8 @@ export class Poller {
     let socket;
     try {
       console.log("KK1");
-      const res = await bbn.fn.post('/' + this.core.data.plugins['appui-core'] + '/connected');
+      console.log("connect");
+      const res = await bbn.fn.post('/' + this.core.data.plugins['appui-core'] + '/connected', {ticket: true});
       if ((res.status == 200) && (res.data?.connected)) {
         console.log('success on connected');
         console.log(res.data);

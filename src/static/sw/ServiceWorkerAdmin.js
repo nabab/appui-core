@@ -81,6 +81,7 @@ export default class ServiceWorkerAdmin {
 
   async checkConnection() {
     try {
+    console.log("checkConnection2");
       const response = await this.fetch('/' + this.data.plugins['appui-core'] + '/connected', {method: 'POST'});
       if ('connected' in response && (response.connected !== this.#isConnected)) {
         this[response.connected ? 'connect' : 'disconnect']();
