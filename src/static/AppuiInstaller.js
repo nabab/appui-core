@@ -234,7 +234,7 @@ export default class AppuiInstaller {
    * @returns {Promise<Object>} A promise that resolves with the configuration data from the server.
    */
   async retrieveConfig() {
-    return this.fetch(this.siteUrl + 'core/index', {get: 1});
+    return await this.fetch(this.siteUrl + 'core/index', {get: 1});
   }
 
   /**

@@ -11,6 +11,6 @@
  * @example 242
  **/
 import ServiceWorkerAdmin from "/static/lib/appui-core/sw/ServiceWorkerAdmin.js";
-(async function(data) {
+(function(data) {
   new ServiceWorkerAdmin(data);
 })(data);
