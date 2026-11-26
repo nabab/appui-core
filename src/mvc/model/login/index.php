@@ -19,7 +19,12 @@ elseif ($model->hasData(['pass1', 'pass2', 'key'], true)) {
   }
 }
 else {
+  $versionFile = constant('BBN_DATA_PATH') . 'version.json';
+  $versions = is_file($versionFile)
+    ? (json_decode(file_get_contents($versionFile), true) ?: [])
+    : [];
   return [
+    'version' => !empty($versions['cache']['version']) ? intval($versions['cache']['version']) : 1,
     'site_url' => $model->getRootUrl(),
     'site_title' => constant('BBN_SITE_TITLE'),
     'is_dev' => (bool)constant('BBN_IS_DEV'),

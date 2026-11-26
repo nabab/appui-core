@@ -72,11 +72,60 @@
       plugins: data.plugins,
       cdn: data.shared_path,
       theme: data.theme,
-      version: data.version
+      version: data.version,
+      versions: data.versions
     };
 
     if (data.connected) {
       env.worker = data.site_url + data.core_root + 'worker?v=5' + data.version;
+
+      if (window.localStorage) {
+        // User
+        const currentUserId = window.localStorage.getItem('bbn-user-id');
+        const forceClear = data?.user?.id
+          && (!currentUserId
+            || (data.user.id !== currentUserId));
+        if (forceClear) {
+          window.localStorage.setItem('bbn-user-id', data.user.id);
+        }
+
+        // DB
+        const currentDbVersion = window.localStorage.getItem('bbn-db-version');
+        if (forceClear
+          || !currentDbVersion
+          || (env.versions?.db?.version && (parseInt(env.versions.db.version) !== parseInt(currentDbVersion)))
+        ) {
+          const databases = await bbn.db.databases() || [];
+          for (const db of databases) {
+            await bbn.db.destroy(db);
+          }
+
+          window.localStorage.setItem('bbn-db-version', env.versions?.db?.version || 1);
+        }
+
+        // Storage
+        const currentStorageVersion = window.localStorage.getItem('bbn-storage-version');
+        if (forceClear
+          || !currentStorageVersion
+          || (env.versions?.storage?.version && (parseInt(env.versions.storage.version) !== parseInt(currentStorageVersion)))
+        ) {
+          const keep = {
+            'bbn-user-id': null,
+            'bbn-db-version': null
+          };
+          bbn.fn.iterate(keep, (v, k) => {
+            keep[k] = window.localStorage.getItem(k) || null;
+          });
+          window.localStorage.clear();
+          bbn.fn.iterate(keep, (v, k) => {
+            if (!bbn.fn.isNull(v)) {
+              window.localStorage.setItem(k, v);
+            }
+          });
+          window.localStorage.setItem('bbn-storage-version', env.versions?.storage?.version || 1);
+        }
+
+      }
     }
 
     bbn.fn.init({

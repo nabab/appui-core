@@ -5,10 +5,29 @@ use bbn\User\Manager;
 use bbn\Mvc\Model;
 
 /** @var Model $model  */
-
+$versionFile = constant('BBN_DATA_PATH') . 'version.json';
+$versions = is_file($versionFile)
+  ? (json_decode(file_get_contents($versionFile), true) ?: [])
+  : [];
+if (empty($versions)) {
+  $versions = [
+    'cache' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ],
+    'db' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ],
+    'storage' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ]
+  ];
+}
 
 $data = [
-  'version' => file_get_contents(constant('BBN_DATA_PATH') . 'version.txt') ?: '666',
+  'version' => !empty($versions['cache']['version']) ? intval($versions['cache']['version']) : 666,
   'site_url' => $model->getRootUrl(),
   'site_title' => constant('BBN_SITE_TITLE'),
   'app_name' => constant('BBN_APP_NAME'),
@@ -35,6 +54,7 @@ if ($data['connected']) {
   $t = $model->getTimer();
   $t->start('global');
   $t->start('bbn');
+  $data['versions'] = $versions;
   $mgr = new Manager($model->inc->user);
   if ($theme = $model->inc->user->getSession('theme')) {
     $data['theme'] = $model->inc->user->getSession('theme');

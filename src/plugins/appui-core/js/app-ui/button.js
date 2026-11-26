@@ -44,32 +44,64 @@
         this.confirm(
           bbn._("Are you sure you want to delete the browser storage?"),
           () => {
-            window.localStorage.clear();
-            this.$nextTick(() => {
+            if (window.localStorage) {
+              window.localStorage.removeItem('bbn-storage-version');
               document.location.reload();
-            });
+            }
           },
           {zIndex: 1000}
         );
       },
-      increaseVersion() {
+      increaseVersions() {
         this.confirm(
-          bbn._("Are you sure you want to increase the version for all users?"),
-          () => {
-            bbn.fn.post(appui.plugins['appui-core'] + '/service/increase').then(() => {
-              if (window.bbnSW) {
-                window.bbnSW.unregister().then(() => {
-                  document.location.reload();
-                });
-              }
-              else {
-                this.$nextTick(() => document.location.reload());
-              }
-            });
+          bbn._("Are you sure you want to increase all versions for all users?"),
+          async () => {
+            await bbn.fn.post(appui.plugins['appui-core'] + '/service/increase', {mode: 'all'});
+            if (window.bbnSW) {
+              await window.bbnSW.unregister();
+            }
+
+            await this.$nextTick();
+            document.location.reload();
           },
           {zIndex: 1000}
         );
-      }
+      },
+      increaseCacheVersion() {
+        this.confirm(
+          bbn._("Are you sure you want to increase the cache version for all users?"),
+          async () => {
+            await bbn.fn.post(appui.plugins['appui-core'] + '/service/increase', {mode: 'cache'});
+            if (window.bbnSW) {
+              await window.bbnSW.unregister();
+            }
+
+            await this.$nextTick();
+            document.location.reload();
+          },
+          {zIndex: 1000}
+        );
+      },
+      increaseDbVersion() {
+        this.confirm(
+          bbn._("Are you sure you want to increase the db version for all users?"),
+          async () => {
+            await bbn.fn.post(appui.plugins['appui-core'] + '/service/increase', {mode: 'db'});
+            document.location.reload();
+          },
+          {zIndex: 1000}
+        );
+      },
+      increaseStorageVersion() {
+        this.confirm(
+          bbn._("Are you sure you want to increase the storage version for all users?"),
+          async () => {
+            await bbn.fn.post(appui.plugins['appui-core'] + '/service/increase', {mode: 'storage'});
+            document.location.reload();
+          },
+          {zIndex: 1000}
+        );
+      },
     }
   }
 })();

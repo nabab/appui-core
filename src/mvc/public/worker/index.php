@@ -11,8 +11,9 @@ foreach ($routes as $r) {
   $plugins[$r['name']] = $r['url'];
 }
 
-$vfile = $ctrl->dataPath() . '/version.txt';
-$version = intval(file_get_contents($vfile)) ?: 1;
+$vfile = $ctrl->dataPath() . '/version.json';
+$versions = json_decode(file_get_contents($vfile), true) ?: [];
+$version = !empty($versions['cache']['version']) ? intval($versions['cache']['version']) : 1;
 $ctrl->addData([
   'version' => $version,
   'shared_path' => constant('BBN_SHARED_PATH'),

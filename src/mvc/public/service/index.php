@@ -10,15 +10,30 @@ foreach ($routes as $r) {
   $plugins[$r['name']] = $r['url'];
 }
 
-$vfile = $ctrl->dataPath() . '/version.txt';
+$vfile = $ctrl->dataPath() . '/version.json';
 $fp = @fopen($vfile, 'x');
 if ($fp !== false) {
+  $versions = [
+    'cache' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ],
+    'db' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ],
+    'storage' => [
+      'version' => 1,
+      'date' => date('Y-m-d H:i:s')
+    ]
+  ];
   $version = 1;
-  fwrite($fp, (string)$version);
+  fwrite($fp, json_encode($versions, JSON_PRETTY_PRINT));
   fclose($fp);
 }
 else {
-  $version = intval(file_get_contents($vfile)) ?: 1;
+  $versions = json_decode(file_get_contents($vfile), true) ?: [];
+  $version = !empty($versions['cache']['version']) ? intval($versions['cache']['version']) : 1;
 }
 
 $ctrl->addData([
